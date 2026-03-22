@@ -1,0 +1,121 @@
+--// Created by Ghazwan - Speed_jazwan27
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local RunService = game:GetService("RunService")
+local players = game:GetService("Players")
+local localPlayer = players.LocalPlayer
+
+--// تنظيف
+if CoreGui:FindFirstChild("Speed_jazwan27_UI") then
+    CoreGui.Speed_jazwan27_UI:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui", CoreGui)
+ScreenGui.Name = "Speed_jazwan27_UI"
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.Position = UDim2.new(0.5, -125, 0.5, -75)
+MainFrame.Size = UDim2.new(0, 250, 0, 150)
+MainFrame.Active = true
+MainFrame.Draggable = true 
+
+local MainStroke = Instance.new("UIStroke", MainFrame)
+MainStroke.Thickness = 3
+spawn(function()
+    local counter = 0
+    while wait() do
+        counter = counter + 0.01
+        MainStroke.Color = Color3.fromHSV(counter % 1, 1, 1)
+    end
+end)
+
+local Header = Instance.new("Frame", MainFrame)
+Header.Size = UDim2.new(1, 0, 0, 35)
+Header.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+
+local Title = Instance.new("TextLabel", Header)
+Title.Size = UDim2.new(1, -40, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.Text = "Speed_jazwan27"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 14
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+--// زر الإغلاق (X)
+local CloseBtn = Instance.new("TextButton", Header)
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -32, 0, 2)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.new(1, 1, 1)
+CloseBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", CloseBtn)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    MainFrame:TweenSize(UDim2.new(0, 0, 0, 0), "Out", "Back", 0.5, true)
+    wait(0.5)
+    ScreenGui:Destroy()
+end)
+
+local SpeedBtn = Instance.new("TextButton", MainFrame)
+SpeedBtn.Size = UDim2.new(0.8, 0, 0, 45)
+SpeedBtn.Position = UDim2.new(0.1, 0, 0.5, -5)
+SpeedBtn.Text = "Speed"
+SpeedBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+SpeedBtn.TextColor3 = Color3.new(1, 1, 1)
+SpeedBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", SpeedBtn)
+
+local flying = false
+local speed = 2 -- سرعة الطيران
+local bodyVel = nil
+local bodyGyro = nil
+
+SpeedBtn.MouseButton1Click:Connect(function()
+    local char = localPlayer.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+    
+    flying = not flying
+    
+    if flying then
+        SpeedBtn.Text = "إيقاف Speed"
+        SpeedBtn.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+        
+        -- إعداد محركات الحركة (نفس الكود اللي أعطيتني إياه بالضبط)
+        bodyGyro = Instance.new("BodyGyro", char.HumanoidRootPart)
+        bodyGyro.P = 9e4
+        bodyGyro.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+        bodyGyro.CFrame = char.HumanoidRootPart.CFrame
+        
+        bodyVel = Instance.new("BodyVelocity", char.HumanoidRootPart)
+        bodyVel.Velocity = Vector3.new(0, 0.1, 0)
+        bodyVel.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        
+        -- حلقة الطيران المستمرة
+        spawn(function()
+            while flying do
+                RunService.RenderStepped:Wait()
+                local hum = char:FindFirstChildOfClass("Humanoid")
+                if hum then
+                    bodyVel.Velocity = hum.MoveDirection * (speed * 50)
+                    bodyGyro.CFrame = workspace.CurrentCamera.CFrame
+                    
+                    if hum.MoveDirection.Magnitude == 0 then
+                        bodyVel.Velocity = Vector3.new(0, 0.1, 0)
+                    end
+                end
+            end
+        end)
+    else
+        SpeedBtn.Text = "Speed"
+        SpeedBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        if bodyVel then bodyVel:Destroy() end
+        if bodyGyro then bodyGyro:Destroy() end
+    end
+end)
+
+MainFrame.Size = UDim2.new(0, 0, 0, 0)
+MainFrame:TweenSize(UDim2.new(0, 250, 0, 150), "Out", "Back", 0.6, true)
