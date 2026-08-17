@@ -1,121 +1,116 @@
---// Created by Ghazwan - Speed_jazwan27
-local TweenService = game:GetService("TweenService")
-local CoreGui = game:GetService("CoreGui")
+-- =====================================================================
+-- CFrame Safe Speed Bypass - Safe Distance (25) + Ghazwan Welcome UI
+-- =====================================================================
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local players = game:GetService("Players")
-local localPlayer = players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+local player = Players.LocalPlayer
 
---// تنظيف
-if CoreGui:FindFirstChild("Speed_jazwan27_UI") then
-    CoreGui.Speed_jazwan27_UI:Destroy()
+local function createWelcomeGUI()
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "GhazwanWelcomeUI"
+    screenGui.ResetOnSpawn = false
+    
+    local success = pcall(function()
+        screenGui.Parent = CoreGui
+    end)
+    if not success then
+        screenGui.Parent = player:WaitForChild("PlayerGui")
+    end
+
+    local mainFrame = Instance.new("Frame")
+    mainFrame.Size = UDim2.new(0, 350, 0, 70) 
+    mainFrame.Position = UDim2.new(0.5, 0, 0.15, 0) 
+    mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+    mainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    mainFrame.BorderSizePixel = 0
+    mainFrame.Parent = screenGui
+
+    local uiCorner = Instance.new("UICorner")
+    uiCorner.CornerRadius = UDim.new(0, 8)
+    uiCorner.Parent = mainFrame
+
+    local uiStroke = Instance.new("UIStroke")
+    uiStroke.Thickness = 3
+    uiStroke.Color = Color3.fromRGB(255, 255, 255)
+    uiStroke.Parent = mainFrame
+
+    local gradient = Instance.new("UIGradient")
+    gradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 0, 0)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 0, 0))
+    }
+    gradient.Parent = uiStroke
+
+    RunService.RenderStepped:Connect(function()
+        gradient.Rotation = (gradient.Rotation + 3) % 360
+    end)
+
+    local textLabel = Instance.new("TextLabel")
+    textLabel.Size = UDim2.new(1, -10, 1, -10)
+    textLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
+    textLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+    textLabel.BackgroundTransparency = 1
+    textLabel.Text = "Welcome, Please do not use secondary scripts\nIf you have any questions, please feel free to ask the editor.\nTikTok: jazwan27"
+    textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    textLabel.Font = Enum.Font.GothamBold
+    textLabel.TextSize = 12
+    textLabel.TextWrapped = true
+    textLabel.Parent = mainFrame
+    
+    task.delay(10, function()
+        if screenGui then
+            screenGui:Destroy()
+        end
+    end)
 end
 
-local ScreenGui = Instance.new("ScreenGui", CoreGui)
-ScreenGui.Name = "Speed_jazwan27_UI"
+createWelcomeGUI()
 
-local MainFrame = Instance.new("Frame", ScreenGui)
-MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
-MainFrame.Position = UDim2.new(0.5, -125, 0.5, -75)
-MainFrame.Size = UDim2.new(0, 250, 0, 150)
-MainFrame.Active = true
-MainFrame.Draggable = true 
+local EXTRA_SPEED = 15 
+local SAFE_DISTANCE = 25 
 
-local MainStroke = Instance.new("UIStroke", MainFrame)
-MainStroke.Thickness = 3
-spawn(function()
-    local counter = 0
-    while wait() do
-        counter = counter + 0.01
-        MainStroke.Color = Color3.fromHSV(counter % 1, 1, 1)
+local ladderParts = {}
+
+local function cacheLadders()
+    local map = workspace:WaitForChild("Map", 5)
+    if not map then return end
+    
+    for _, obj in pairs(map:GetDescendants()) do
+        if obj:IsA("BasePart") and obj.Name == "Smooth Block Model" then
+            table.insert(ladderParts, obj)
+        end
     end
-end)
+end
 
-local Header = Instance.new("Frame", MainFrame)
-Header.Size = UDim2.new(1, 0, 0, 35)
-Header.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+cacheLadders()
 
-local Title = Instance.new("TextLabel", Header)
-Title.Size = UDim2.new(1, -40, 1, 0)
-Title.Position = UDim2.new(0, 10, 0, 0)
-Title.Text = "Speed_jazwan27"
-Title.TextColor3 = Color3.new(1, 1, 1)
-Title.BackgroundTransparency = 1
-Title.Font = Enum.Font.GothamBold
-Title.TextSize = 14
-Title.TextXAlignment = Enum.TextXAlignment.Left
-
---// زر الإغلاق (X)
-local CloseBtn = Instance.new("TextButton", Header)
-CloseBtn.Size = UDim2.new(0, 30, 0, 30)
-CloseBtn.Position = UDim2.new(1, -32, 0, 2)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
-CloseBtn.Text = "X"
-CloseBtn.TextColor3 = Color3.new(1, 1, 1)
-CloseBtn.Font = Enum.Font.GothamBold
-Instance.new("UICorner", CloseBtn)
-
-CloseBtn.MouseButton1Click:Connect(function()
-    MainFrame:TweenSize(UDim2.new(0, 0, 0, 0), "Out", "Back", 0.5, true)
-    wait(0.5)
-    ScreenGui:Destroy()
-end)
-
-local SpeedBtn = Instance.new("TextButton", MainFrame)
-SpeedBtn.Size = UDim2.new(0.8, 0, 0, 45)
-SpeedBtn.Position = UDim2.new(0.1, 0, 0.5, -5)
-SpeedBtn.Text = "Speed"
-SpeedBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-SpeedBtn.TextColor3 = Color3.new(1, 1, 1)
-SpeedBtn.Font = Enum.Font.GothamBold
-Instance.new("UICorner", SpeedBtn)
-
-local flying = false
-local speed = 2 -- سرعة الطيران
-local bodyVel = nil
-local bodyGyro = nil
-
-SpeedBtn.MouseButton1Click:Connect(function()
-    local char = localPlayer.Character
-    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+local function isNearLadder(rootPart)
+    if #ladderParts == 0 then return false end
     
-    flying = not flying
+    for _, part in ipairs(ladderParts) do
+        local dist = (part.Position - rootPart.Position).Magnitude
+        if dist <= SAFE_DISTANCE then
+            return true 
+        end
+    end
+    return false
+end
+
+RunService.Heartbeat:Connect(function(deltaTime)
+    local character = player.Character
+    if not character then return end
     
-    if flying then
-        SpeedBtn.Text = "إيقاف Speed"
-        SpeedBtn.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
-        
-        -- إعداد محركات الحركة (نفس الكود اللي أعطيتني إياه بالضبط)
-        bodyGyro = Instance.new("BodyGyro", char.HumanoidRootPart)
-        bodyGyro.P = 9e4
-        bodyGyro.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
-        bodyGyro.CFrame = char.HumanoidRootPart.CFrame
-        
-        bodyVel = Instance.new("BodyVelocity", char.HumanoidRootPart)
-        bodyVel.Velocity = Vector3.new(0, 0.1, 0)
-        bodyVel.MaxForce = Vector3.new(9e9, 9e9, 9e9)
-        
-        -- حلقة الطيران المستمرة
-        spawn(function()
-            while flying do
-                RunService.RenderStepped:Wait()
-                local hum = char:FindFirstChildOfClass("Humanoid")
-                if hum then
-                    bodyVel.Velocity = hum.MoveDirection * (speed * 50)
-                    bodyGyro.CFrame = workspace.CurrentCamera.CFrame
-                    
-                    if hum.MoveDirection.Magnitude == 0 then
-                        bodyVel.Velocity = Vector3.new(0, 0.1, 0)
-                    end
-                end
+    local humanoid = character:FindFirstChild("Humanoid")
+    local rootPart = character:FindFirstChild("HumanoidRootPart")
+    
+    if humanoid and rootPart and humanoid.Health > 0 then
+        if humanoid.MoveDirection.Magnitude > 0 then
+            if not isNearLadder(rootPart) then
+                local speedOffset = humanoid.MoveDirection * (EXTRA_SPEED * deltaTime)
+                rootPart.CFrame = rootPart.CFrame + speedOffset
             end
-        end)
-    else
-        SpeedBtn.Text = "Speed"
-        SpeedBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-        if bodyVel then bodyVel:Destroy() end
-        if bodyGyro then bodyGyro:Destroy() end
+        end
     end
 end)
-
-MainFrame.Size = UDim2.new(0, 0, 0, 0)
-MainFrame:TweenSize(UDim2.new(0, 250, 0, 150), "Out", "Back", 0.6, true)
