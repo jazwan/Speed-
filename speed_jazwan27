@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
 local player = Players.LocalPlayer
 
 local function createWelcomeGUI()
@@ -43,8 +44,36 @@ local function createWelcomeGUI()
     }
     gradient.Parent = uiStroke
 
+    -- زر الـ Speed (في الجهة اليسرى، قابل للسحب، بحواف متحركة)
+    local speedToggleBtn = Instance.new("TextButton")
+    speedToggleBtn.Size = UDim2.new(0, 80, 0, 45)
+    speedToggleBtn.Position = UDim2.new(0, 20, 0.5, 0)
+    speedToggleBtn.AnchorPoint = Vector2.new(0, 0.5)
+    speedToggleBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    speedToggleBtn.Text = "Speed: ON"
+    speedToggleBtn.TextColor3 = Color3.fromRGB(0, 255, 0) -- أخضر عند التشغيل افتراضياً
+    speedToggleBtn.Font = Enum.Font.GothamBold
+    speedToggleBtn.TextSize = 12
+    speedToggleBtn.Parent = screenGui
+
+    local btnCorner = Instance.new("UICorner", speedToggleBtn)
+    btnCorner.CornerRadius = UDim.new(0, 6)
+
+    local btnStroke = Instance.new("UIStroke", speedToggleBtn)
+    btnStroke.Thickness = 2
+    btnStroke.Color = Color3.fromRGB(255, 255, 255)
+
+    local btnGradient = Instance.new("UIGradient", btnStroke)
+    btnGradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 0, 0)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 0, 0))
+    }
+
+    -- تأثير حركة الحواف للشعار والزر
     RunService.RenderStepped:Connect(function()
         gradient.Rotation = (gradient.Rotation + 3) % 360
+        btnGradient.Rotation = (btnGradient.Rotation + 3) % 360
     end)
 
     local textLabel = Instance.new("TextLabel")
@@ -60,8 +89,45 @@ local function createWelcomeGUI()
     textLabel.Parent = mainFrame
     
     task.delay(10, function()
-        if screenGui then
-            screenGui:Destroy()
+        if mainFrame then
+            mainFrame:Destroy()
+        end
+    end)
+
+    -- حالة تشغيل السرعة
+    getgenv().Speed_Enabled = true
+
+    speedToggleBtn.MouseButton1Click:Connect(function()
+        getgenv().Speed_Enabled = not getgenv().Speed_Enabled
+        if getgenv().Speed_Enabled then
+            speedToggleBtn.Text = "Speed: ON"
+            speedToggleBtn.TextColor3 = Color3.fromRGB(0, 255, 0)
+        else
+            speedToggleBtn.Text = "Speed: OFF"
+            speedToggleBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+        end
+    end)
+
+    -- نظام سحب الزر
+    local dragging, dragStart, startPos
+    speedToggleBtn.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = speedToggleBtn.Position
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging then
+            local delta = input.Position - dragStart
+            speedToggleBtn.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
         end
     end)
 end
@@ -99,6 +165,8 @@ local function isNearLadder(rootPart)
 end
 
 RunService.Heartbeat:Connect(function(deltaTime)
+    if not getgenv().Speed_Enabled then return end
+
     local character = player.Character
     if not character then return end
     
@@ -114,3 +182,5 @@ RunService.Heartbeat:Connect(function(deltaTime)
         end
     end
 end)
+
+--speed
